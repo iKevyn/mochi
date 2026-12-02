@@ -5,8 +5,8 @@
 // (`small-spacer-tile`) and Mochi draws the system-looking line over each
 // spacer, sized like the real separator. Positions are read through
 // Accessibility (Mochi already has it) every second.
-// Off: defaults write com.vorssaint.utils.dev forkDockDivider -bool false
-// Debug: defaults write com.vorssaint.utils.dev forkDockDividerDebug -bool true → /tmp/mochi-dock.log
+// Off: defaults write dev.kevyn.mochi forkDockDivider -bool false
+// Debug: defaults write dev.kevyn.mochi forkDockDividerDebug -bool true → /tmp/mochi-dock.log
 
 import AppKit
 import ApplicationServices

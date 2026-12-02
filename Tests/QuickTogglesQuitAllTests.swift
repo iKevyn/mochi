@@ -13,7 +13,7 @@ enum QuickTogglesQuitAllTests {
         suite.expect(
             QuickTogglesSupport.sanitizedQuitAllExceptions([
                 "  com.apple.Safari  ", "com.apple.Safari", finder, "",
-                "com.vorssaint.utils", "com.example.Keep", "com.vorssaint.utils.dev",
+                "com.vorssaint.utils", "com.example.Keep", "dev.kevyn.mochi",
             ]) == [finder, phone, "com.apple.Safari", "com.example.Keep"],
             "quit-all exceptions lead with Finder and Phone, trim, dedupe and drop Vorssaint ids")
 

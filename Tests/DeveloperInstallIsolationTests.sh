@@ -30,7 +30,7 @@ for DEV in 1 0; do
     done
     if (( DEV )); then
         APP_NAME='Vorssaint (Developer)'
-        EXECUTABLE=VorssaintDeveloper
+        EXECUTABLE=MochiDeveloper
     else
         APP_NAME=Vorssaint
         EXECUTABLE=Vorssaint
@@ -39,7 +39,7 @@ for DEV in 1 0; do
     [[ "$(cat "$install_test_dir/Applications/$APP_NAME.app/content")" == new ]]
     [[ "${signed[*]}" == "$install_test_dir/Applications/$APP_NAME.app" ]]
     if (( DEV )); then
-        [[ "${stopped[*]}" == VorssaintDeveloper ]]
+        [[ "${stopped[*]}" == MochiDeveloper ]]
         for name in Vorss 'Vorssaint Utils' Vorssaint; do
             [[ "$(cat "$install_test_dir/Applications/$name.app/content")" == original ]]
         done

@@ -11,7 +11,7 @@ enum FanControlIdentifiers {
     static let teamID = "3D485NHW29"
 
     #if VORSSAINT_DEVELOPMENT
-    static let appBundleID = "com.vorssaint.utils.dev"
+    static let appBundleID = "dev.kevyn.mochi"
     #else
     static let appBundleID = "com.vorssaint.utils"
     #endif

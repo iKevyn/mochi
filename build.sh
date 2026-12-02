@@ -44,8 +44,8 @@ done
 
 if (( DEV )); then
     APP_NAME="Mochi"  # fork rebrand (bundle id kept so permissions stay)
-    EXECUTABLE="VorssaintDeveloper"
-    APP_BUNDLE_ID="com.vorssaint.utils.dev"
+    EXECUTABLE="MochiDeveloper"
+    APP_BUNDLE_ID="dev.kevyn.mochi"
     BUILD_VARIANT_FLAGS=(-D VORSSAINT_DEVELOPMENT)
     APP_OPTIMIZATION_FLAGS=(-O)  # Mochi: daily app, optimized (debug build was ~2x heavier)
     BUILD_CONFIGURATION="debug"

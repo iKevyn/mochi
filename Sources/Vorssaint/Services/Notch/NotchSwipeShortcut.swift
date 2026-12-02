@@ -4,7 +4,7 @@
 //
 // macOS keeps three-finger swipes for itself, so NSEvent never sees them;
 // the raw contact frames from MultitouchSupport do. Off with
-// `defaults write com.vorssaint.utils.dev forkTripleSwipeNotifications -bool false`.
+// `defaults write dev.kevyn.mochi forkTripleSwipeNotifications -bool false`.
 
 import AppKit
 

@@ -3399,7 +3399,7 @@ enum NotchTabPillsSupport {
     /// .hub is shown as "Tempo" (the weather page) while the pills are on.
     static let defaultTabs: [NotchModule] = [.music, .notifications, .clipboard, .system]
 
-    /// On unless turned off with `defaults write com.vorssaint.utils.dev forkTabPills -bool false`.
+    /// On unless turned off with `defaults write dev.kevyn.mochi forkTabPills -bool false`.
     static let barHeight: CGFloat = 26
 
     static func isOn(in defaults: UserDefaults = .standard) -> Bool {

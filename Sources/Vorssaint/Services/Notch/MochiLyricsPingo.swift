@@ -54,7 +54,7 @@ final class MochiLyricsPingo: ObservableObject {
         setVerse(nil)
     }
 
-    /// defaults write com.vorssaint.utils.dev forkLyricsDebug -bool true → /tmp/mochi-lyrics.log
+    /// defaults write dev.kevyn.mochi forkLyricsDebug -bool true → /tmp/mochi-lyrics.log
     private func debug(_ text: @autoclosure () -> String) {
         guard UserDefaults.standard.bool(forKey: "forkLyricsDebug") else { return }
         let line = "\(Date()) \(text())\n"

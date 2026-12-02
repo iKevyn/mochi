@@ -297,7 +297,7 @@ final class NotchCallService: ObservableObject {
         return first.at.addingTimeInterval(-TimeInterval(first.seconds) - 0.5)
     }
 
-    /// só com `defaults write com.vorssaint.utils.dev forkCallDebug -bool true`
+    /// só com `defaults write dev.kevyn.mochi forkCallDebug -bool true`
     static func log(_ line: String) {
         if UserDefaults.standard.bool(forKey: "forkCallDebug") { debugLog(line) }
     }

@@ -5,7 +5,7 @@
 // Stop (done), UserPromptSubmit/PostToolUse (working) and SessionEnd (end).
 // While any session waits, the resting island shows the Claude critter
 // jumping and shouting; a click brings that terminal tab forward.
-// Off: defaults write com.vorssaint.utils.dev forkClaudeCall -bool false
+// Off: defaults write dev.kevyn.mochi forkClaudeCall -bool false
 
 import AppKit
 import Combine

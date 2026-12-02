@@ -3414,12 +3414,12 @@ enum SwitcherModelFeatureTests {
         }
         let trackedApplications: [Any] = tracked("com.lowtechguys.Clop", allowed: true)
             + tracked("com.vorssaint.utils", allowed: false)
-            + tracked("com.vorssaint.utils.dev", allowed: true)
+            + tracked("dev.kevyn.mochi", allowed: true)
             + tracked("com.example.legacy", allowed: nil)
         suite.expect(MenuBarAllowanceSupport.allowance(forBundleID: "com.vorssaint.utils",
                                                        trackedApplications: trackedApplications) == .disallowed,
                "an app switched off under Allow in the Menu Bar reads as disallowed")
-        suite.expect(MenuBarAllowanceSupport.allowance(forBundleID: "com.vorssaint.utils.dev",
+        suite.expect(MenuBarAllowanceSupport.allowance(forBundleID: "dev.kevyn.mochi",
                                                        trackedApplications: trackedApplications) == .allowed,
                "a sibling bundle id with its own entry does not bleed over")
         suite.expect(MenuBarAllowanceSupport.allowance(forBundleID: "com.example.legacy",
@@ -4821,7 +4821,7 @@ enum SwitcherModelFeatureTests {
         suite.expect(DockClickSupport.repeatDecision(lastAction: .hide, elapsed: 0.1) == .swallow,
                "an accidental double-click never hides and immediately reopens the app")
         suite.expect(DockClickSupport.isOwnBundleIdentifier("com.vorssaint.utils")
-                && DockClickSupport.isOwnBundleIdentifier("com.vorssaint.utils.dev")
+                && DockClickSupport.isOwnBundleIdentifier("dev.kevyn.mochi")
                 && !DockClickSupport.isOwnBundleIdentifier("com.example.editor")
                 && !DockClickSupport.isOwnBundleIdentifier(nil),
                "Dock clicks never target either build of this app")
