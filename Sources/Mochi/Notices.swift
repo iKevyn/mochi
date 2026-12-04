@@ -19,7 +19,13 @@ final class Notices: ObservableObject {
     }
 
     @Published var current: Notice?
-    @Published var hovering = false { didSet { if !hovering { scheduleHide() } } }
+    @Published var hovering = false {
+        didSet {
+            guard hovering != oldValue else { return }
+            panel?.present()          // abre/fecha o texto todo
+            if !hovering { scheduleHide() } else { hideWork?.cancel() }
+        }
+    }
     private var panel: NoticePanel?
     private var lastID: Int64 = -1
     private var hideWork: DispatchWorkItem?
@@ -92,6 +98,7 @@ final class Notices: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.show(n) }
             return
         }
+        hovering = false
         current = n
         panel?.present()
         scheduleHide()
@@ -154,11 +161,12 @@ final class ClickHostingView<V: View>: NSHostingView<V> {
 
 @MainActor
 final class NoticePanel: NSPanel {
-    private let width: CGFloat = 380
     private var topY: CGFloat = 0, midX: CGFloat = 0
+    private let notices: Notices
 
     init(notices: Notices) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 380, height: 60),
+        self.notices = notices
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 300, height: 32),
                    styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView], backing: .buffered, defer: false)
         isFloatingPanel = true
         level = .popUpMenu
@@ -174,27 +182,28 @@ final class NoticePanel: NSPanel {
 
     override var canBecomeKey: Bool { false }
 
-    private func height() -> CGFloat {
-        guard let n = Notices.shared.current else { return 52 }
-        let text = n.body.isEmpty ? n.subtitle : n.body
-        let lines = min(3, max(1, Int(ceil(Double(text.count) / 48))))
-        return 34 + (n.subtitle.isEmpty || n.body.isEmpty ? 0 : 14) + CGFloat(lines) * 14 + 4
+    /// Fechada: pílula de uma linha 300×32. Mouse em cima: abre com o texto todo.
+    private func size() -> NSSize {
+        guard notices.hovering, let n = notices.current else { return NSSize(width: 300, height: 32) }
+        let lines = min(8, max(1, Int(ceil(Double(n.body.count) / 50))))
+        let extra: CGFloat = n.subtitle.isEmpty ? 0 : 14
+        return NSSize(width: 380, height: 30 + extra + CGFloat(lines) * 15 + 6)
     }
 
     func present() {
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens[0]
-        topY = screen.frame.maxY - Layout.topGap
-        midX = screen.frame.midX
-        let h = height()
-        let final = NSRect(x: midX - width / 2, y: topY - h, width: width, height: h)
         if !isVisible {
-            setFrame(NSRect(x: midX - 60, y: topY - 22, width: 120, height: 22), display: false)
+            let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main ?? NSScreen.screens[0]
+            topY = screen.frame.maxY - Layout.topGap
+            midX = screen.frame.midX
+            setFrame(NSRect(x: midX - 50, y: topY - 24, width: 100, height: 24), display: false)
             alphaValue = 0
             orderFrontRegardless()
         }
+        let sz = size()
+        let final = NSRect(x: midX - sz.width / 2, y: topY - sz.height, width: sz.width, height: sz.height)
         NSAnimationContext.runAnimationGroup { c in
             c.duration = 0.24
-            c.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 1.25, 0.4, 1)
+            c.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 1.2, 0.4, 1)
             animator().setFrame(final, display: true)
             animator().alphaValue = 1
         }
@@ -205,7 +214,7 @@ final class NoticePanel: NSPanel {
         NSAnimationContext.runAnimationGroup({ c in
             c.duration = 0.18
             c.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            animator().setFrame(NSRect(x: midX - 60, y: topY - 22, width: 120, height: 22), display: true)
+            animator().setFrame(NSRect(x: midX - 50, y: topY - 24, width: 100, height: 24), display: true)
             animator().alphaValue = 0
         }, completionHandler: {
             MainActor.assumeIsolated { self.orderOut(nil); done() }
@@ -216,42 +225,64 @@ final class NoticePanel: NSPanel {
 struct NoticeView: View {
     @ObservedObject var notices: Notices
 
+    private func name(_ n: Notices.Notice) -> String {
+        var t = n.title.isEmpty ? n.appName : n.title
+        if t.hasPrefix("~ ") { t.removeFirst(2) }     // WhatsApp põe "~ " em quem não está nos contatos
+        return t
+    }
+
+    @ViewBuilder private func icon(_ n: Notices.Notice) -> some View {
+        if let p = n.appPath { Image(nsImage: IconCache.file(p)).resizable().interpolation(.high) }
+        else { Image(systemName: "bell.fill").font(.system(size: 10)) }
+    }
+
     var body: some View {
         Group {
             if let n = notices.current {
-                HStack(alignment: .top, spacing: 10) {
-                    Group {
-                        if let p = n.appPath { Image(nsImage: IconCache.file(p)).resizable().interpolation(.high) }
-                        else { Image(systemName: "bell.fill").font(.system(size: 13)) }
-                    }
-                    .frame(width: 24, height: 24)
-                    .padding(.top, 1)
-                    VStack(alignment: .leading, spacing: 1) {
-                        HStack(spacing: 6) {
-                            Text(n.title.isEmpty ? n.appName : n.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text(n.appName).font(.system(size: 9.5)).foregroundStyle(.tertiary).lineLimit(1)
-                        }
-                        if !n.subtitle.isEmpty {
-                            Text(n.subtitle).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        if !n.body.isEmpty {
-                            Text(n.body).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(3)
-                                .fixedSize(horizontal: false, vertical: true)
+                if notices.hovering {
+                    // aberta: tudo
+                    HStack(alignment: .top, spacing: 9) {
+                        icon(n).frame(width: 19, height: 19).padding(.top, 1)
+                        VStack(alignment: .leading, spacing: 1) {
+                            HStack(spacing: 6) {
+                                Text(name(n)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text("agora").font(.system(size: 10)).foregroundStyle(.tertiary)
+                            }
+                            if !n.subtitle.isEmpty {
+                                Text(n.subtitle).font(.system(size: 10.5, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            if !n.body.isEmpty {
+                                Text(n.body).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(8)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else {
+                    // fechada: uma linha
+                    HStack(spacing: 8) {
+                        icon(n).frame(width: 19, height: 19)
+                        (Text(name(n)).font(.system(size: 12, weight: .semibold))
+                         + Text("  " + (n.body.isEmpty ? n.subtitle : n.body).replacingOccurrences(of: "\n", with: " "))
+                            .font(.system(size: 12)).foregroundColor(.secondary))
+                            .lineLimit(1).truncationMode(.tail)
+                        Spacer(minLength: 4)
+                        Text("agora").font(.system(size: 10)).foregroundStyle(.tertiary)
+                    }
+                    .padding(.leading, 7).padding(.trailing, 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .contentShape(Rectangle())
-                .onTapGesture { notices.open() }
-                .onHover { notices.hovering = $0 }
             } else {
                 Color.clear
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture { notices.open() }
+        .onHover { notices.hovering = $0 }
         .clipped()
-        .modifier(Glass())
+        .modifier(Glass(radius: notices.hovering ? 18 : 16))
     }
 }

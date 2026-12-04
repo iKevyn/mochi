@@ -2,13 +2,20 @@ import AppKit
 import SwiftUI
 
 enum Layout {
-    // compacto, no lugar da antiga ilha (topo, no meio)
-    static let width: CGFloat = 380
-    static let header: CGFloat = 36
-    static let row: CGFloat = 32
+    // no lugar da antiga ilha (topo, no meio); tamanho escolhido na menu bar
+    static let sizes: [(name: String, scale: CGFloat)] = [("Mínimo", 0.86), ("Pequeno", 1), ("Médio", 1.16), ("Grande", 1.34)]
+    static var sizeIndex: Int {
+        get { min(max(UserDefaults.standard.object(forKey: "tamanhoSpotlight") as? Int ?? 1, 0), sizes.count - 1) }
+        set { UserDefaults.standard.set(newValue, forKey: "tamanhoSpotlight") }
+    }
+    static var s: CGFloat { sizes[sizeIndex].scale }
+    static func f(_ x: CGFloat) -> CGFloat { (x * s * 2).rounded() / 2 }
+    static var width: CGFloat { f(380) }
+    static var header: CGFloat { f(36) }
+    static var row: CGFloat { f(32) }
     static let maxRows = 7
-    static let pad: CGFloat = 5
-    static let radius: CGFloat = 18
+    static var pad: CGFloat { f(5) }
+    static var radius: CGFloat { f(18) }
     static let topGap: CGFloat = 5
 }
 
@@ -55,6 +62,7 @@ final class SearchPanel: NSPanel {
         setFrame(start, display: false)
         alphaValue = 0
         makeKeyAndOrderFront(nil)
+        field.font = .systemFont(ofSize: Layout.f(13.5), weight: .medium)
         makeFirstResponder(field)
         field.stringValue = model.query
         NSAnimationContext.runAnimationGroup { c in
@@ -150,15 +158,15 @@ struct SearchView: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: model.symbol)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: Layout.f(12), weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 16)
+                    .frame(width: Layout.f(16))
                 QueryField(model: model, field: field)
                 if model.mode == .clipboard {
-                    Text("⌘⌫ apaga").font(.system(size: 10)).foregroundStyle(.tertiary)
+                    Text("⌘⌫ apaga").font(.system(size: Layout.f(10))).foregroundStyle(.tertiary)
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Layout.f(12))
             .frame(height: Layout.header)
 
             if !model.items.isEmpty {
@@ -189,8 +197,9 @@ struct SearchView: View {
 }
 
 struct Glass: ViewModifier {
+    var radius: CGFloat? = nil
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Layout.radius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: radius ?? Layout.radius, style: .continuous)
         if #available(macOS 26, *) {
             content.glassEffect(.regular, in: shape)
         } else {
@@ -214,22 +223,22 @@ struct Row: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            icon.frame(width: 18, height: 18)
+            icon.frame(width: Layout.f(18), height: Layout.f(18))
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                Text(item.title).font(.system(size: Layout.f(12), weight: .medium)).lineLimit(1)
                 if !item.subtitle.isEmpty {
-                    Text(item.subtitle).font(.system(size: 9.5)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(item.subtitle).font(.system(size: Layout.f(9.5))).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: 6)
             if selected && !item.hint.isEmpty {
-                Text(item.hint).font(.system(size: 9.5)).foregroundStyle(.secondary)
+                Text(item.hint).font(.system(size: Layout.f(9.5))).foregroundStyle(.secondary)
             }
         }
-        .padding(.horizontal, 7)
+        .padding(.horizontal, Layout.f(7))
         .frame(height: Layout.row)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: Layout.f(10), style: .continuous)
                 .fill(selected ? Color.primary.opacity(0.11) : .clear)
         )
     }
@@ -239,11 +248,11 @@ struct Row: View {
         case .file(let p): Image(nsImage: IconCache.file(p)).resizable().interpolation(.high)
         case .image(let img):
             Image(nsImage: img).resizable().aspectRatio(contentMode: .fill)
-                .frame(width: 18, height: 18).clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .frame(width: Layout.f(18), height: Layout.f(18)).clipShape(RoundedRectangle(cornerRadius: Layout.f(4), style: .continuous))
         case .symbol(let s):
-            Image(systemName: s).font(.system(size: 9.5, weight: .semibold))
-                .frame(width: 18, height: 18)
-                .background(RoundedRectangle(cornerRadius: 5.5, style: .continuous).fill(Color.primary.opacity(0.08)))
+            Image(systemName: s).font(.system(size: Layout.f(9.5), weight: .semibold))
+                .frame(width: Layout.f(18), height: Layout.f(18))
+                .background(RoundedRectangle(cornerRadius: Layout.f(5.5), style: .continuous).fill(Color.primary.opacity(0.08)))
         }
     }
 }

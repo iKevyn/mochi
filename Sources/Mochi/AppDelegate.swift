@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = SearchModel()
     var panel: SearchPanel!
     var hotKeys: [HotKey] = []
+    var statusMenu: StatusMenu?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Clipboard.shared.start()
@@ -15,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.panel = panel
         Notices.shared.searchPanel = panel
         Notices.shared.start()
+        statusMenu = StatusMenu(app: self)
 
         hotKeys.append(HotKey(keyCode: UInt32(kVK_Space), modifiers: cmdKey) { [weak self] in self?.toggle(.search) })
         hotKeys.append(HotKey(keyCode: UInt32(kVK_ANSI_V), modifiers: optionKey) { [weak self] in self?.toggle(.clipboard) })
