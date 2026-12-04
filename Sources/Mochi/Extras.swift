@@ -148,6 +148,11 @@ extension Actions {
                  hint: "⌘↵ confirma", keywords: ["shutdown", "desligar"], keepOpen: true, run: { NSSound.beep() },
                  alt: { script("tell application \"System Events\" to shut down") }),
         ]
+        let on = Notices.enabled
+        out.append(Item(id: "acao.notificacoes", title: on ? "Desligar notificações no Mochi" : "Ligar notificações no Mochi",
+                        subtitle: on ? "Volta só o banner normal do Mac" : "Mostra as notificações na pílula de vidro no topo",
+                        icon: .symbol(on ? "bell.slash" : "bell"), keywords: ["notificações", "notificacoes", "avisos"],
+                        countsUsage: false, run: { Notices.enabled.toggle() }))
         if let c = caffeinate, c.isRunning {
             out.insert(Item(id: "acao.acordadoparar", title: "Parar de manter acordado", subtitle: "O Mac volta a dormir normal",
                             icon: .symbol("cup.and.saucer"), keywords: ["keep awake", "cafe", "café"], countsUsage: false,

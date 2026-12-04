@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Apps.shared.refresh()
         panel = SearchPanel(model: model)
         model.panel = panel
+        Notices.shared.searchPanel = panel
+        Notices.shared.start()
 
         hotKeys.append(HotKey(keyCode: UInt32(kVK_Space), modifiers: cmdKey) { [weak self] in self?.toggle(.search) })
         hotKeys.append(HotKey(keyCode: UInt32(kVK_ANSI_V), modifiers: optionKey) { [weak self] in self?.toggle(.clipboard) })
