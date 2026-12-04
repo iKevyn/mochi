@@ -150,7 +150,7 @@ extension Actions {
         ]
         let on = Notices.enabled
         out.append(Item(id: "acao.notificacoes", title: on ? "Desligar notificações no Mochi" : "Ligar notificações no Mochi",
-                        subtitle: on ? "Volta só o banner normal do Mac" : "Mostra as notificações na pílula de vidro no topo",
+                        subtitle: on ? "Volta o banner normal do Mac" : "Só a pílula de vidro no topo, sem banner do Mac",
                         icon: .symbol(on ? "bell.slash" : "bell"), keywords: ["notificações", "notificacoes", "avisos"],
                         countsUsage: false, run: { Notices.enabled.toggle() }))
         if let c = caffeinate, c.isRunning {

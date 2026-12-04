@@ -27,7 +27,10 @@ final class Notices: ObservableObject {
 
     static var enabled: Bool {
         get { UserDefaults.standard.object(forKey: "notificacoes") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "notificacoes") }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "notificacoes")
+            if newValue { Banners.enforce() } else { Banners.restore() }
+        }
     }
 
     private let dbPath = NSHomeDirectory() + "/Library/Group Containers/group.com.apple.usernoted/db2/db"
@@ -43,6 +46,10 @@ final class Notices: ObservableObject {
         panel = NoticePanel(notices: self)
         lastID = query("select max(rec_id) from record").first.flatMap { $0.0 } ?? -1
         Notices.debug("start lastID=\(lastID) legivel=\(FileManager.default.isReadableFile(atPath: dbPath))")
+        if Self.enabled { Banners.enforce() }
+        Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in
+            if Notices.enabled { Banners.enforce() }
+        }
         Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             MainActor.assumeIsolated { Notices.shared.poll() }
         }
